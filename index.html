@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0e13" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Find the real star whose light set out on a date that matters to you, and where to see it tonight." />
+    <title>Light Echo</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+  </head>
+  <body>
+    <a class="skip" href="#findForm">Skip to the date form</a>
+    <div class="app" id="app" data-sheet="half">
+      <main class="stage" id="stage">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <canvas
+          id="overlay"
+          tabindex="0"
+          role="application"
+          aria-roledescription="sky view"
+          aria-label="Sky view. Drag or use arrow keys to look around, plus and minus to zoom, click a star to see when its light left or which of our years is reaching it."
+        ></canvas>
+
+        <canvas
+          id="bubble"
+          hidden
+          tabindex="0"
+          role="application"
+          aria-roledescription="map"
+          aria-label="Map of nearby stars with the bubble of light around Earth. Drag or use arrow keys to turn it, plus and minus to zoom, click a star to choose it."
+        ></canvas>
+
+        <div class="hud" id="hud">
+          <button class="hud-place" id="hudPlace" type="button" aria-label="Change location"></button>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span id="hudSky"></span>
+        </div>
+
+        <div class="views" id="views" role="group" aria-label="View" hidden>
+          <button type="button" data-view="earth">From Earth</button>
+          <button type="button" data-view="star" id="viewStar">From the star</button>
+          <button type="button" data-view="bubble">Light bubble</button>
+        </div>
+        <button type="button" class="pick-chip" id="pickChip" hidden></button>
+
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+        </div>
+
+        <div class="timebar" id="timebar">
+          <div class="time-row">
+            <output id="timeLabel" for="scrub" aria-live="off"></output>
+            <button type="button" class="link" id="nowBtn" hidden>Back to now</button>
+          </div>
+          <div class="track">
+            <div class="ticks" id="ticks" aria-hidden="true"></div>
+            <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Time tonight" />
+          </div>
+        </div>
+
+        <div class="timebar yearbar" id="yearbar" hidden>
+          <div class="time-row">
+            <output id="yearLabel" for="yearScrub"></output>
+            <button type="button" class="link" id="yearReset" hidden></button>
+          </div>
+          <input type="range" id="yearScrub" min="1880" max="2026" step="1" aria-label="Year the light left Earth" />
+          <p class="year-note" id="yearNote"></p>
+        </div>
+
+        <div class="guide" id="guide" hidden>
+          <div class="guide-arrow" id="guideArrow" aria-hidden="true"></div>
+          <p class="guide-text" id="guideText" aria-live="polite"></p>
+          <p class="guide-fine">Compasses drift near metal and indoors. If the sky doesn’t line up, follow the arrow and trust your eyes.</p>
+          <button type="button" class="btn quiet" id="guideExit">Stop pointing</button>
+        </div>
+
+        <button type="button" class="panel-open" id="panelOpen" hidden>Show panel</button>
+        <p class="loading" id="loading" role="status">Loading the sky…</p>
+      </main>
+
+      <aside class="panel" id="panel" aria-label="Light Echo">
+        <div class="sheet-handle">
+          <button type="button" id="sheetToggle" aria-label="Resize panel"><span></span></button>
+        </div>
+        <header class="panel-head">
+          <h1>Light Echo</h1>
+          <button type="button" class="link" id="panelClose" aria-label="Hide panel">Hide</button>
+        </header>
+
+        <div class="panel-body" id="panelBody">
+          <div class="tabs" role="tablist" aria-label="Direction">
+            <button type="button" role="tab" id="tabStars" aria-controls="paneStars" aria-selected="true">Your stars</button>
+            <button type="button" role="tab" id="tabEcho" aria-controls="paneEcho" aria-selected="false" tabindex="-1">Earth’s echo</button>
+          </div>
+
+          <div id="paneEcho" role="tabpanel" aria-labelledby="tabEcho" hidden>
+            <p class="intro" id="echoIntro">
+              Earth shines too. The light we sent out years ago is only now reaching the stars. Pick one, in the sky or by
+              name, to see which moment of our history is arriving there.
+            </p>
+            <div class="combo echo-search">
+              <label class="field-label" for="starSearch">Star</label>
+              <input
+                id="starSearch"
+                type="search"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="starList"
+                aria-autocomplete="list"
+                placeholder="Vega, Sirius, tau Ceti…"
+                autocomplete="off"
+              />
+              <ul id="starList" role="listbox" aria-label="Stars" hidden></ul>
+            </div>
+            <section id="echo" class="result" aria-live="polite"></section>
+          </div>
+
+          <div id="paneStars" role="tabpanel" aria-labelledby="tabStars">
+          <p class="intro">
+            Starlight takes years to reach us. Enter a date that matters, and find the star whose light set out then and
+            arrives tonight.
+          </p>
+
+          <form id="findForm" class="find" novalidate>
+            <label class="field">
+              <span class="field-label">What happened</span>
+              <input id="label" name="label" placeholder="My birth" maxlength="80" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span class="field-label">Date</span>
+              <input id="date" name="date" type="date" min="1830-01-01" required />
+            </label>
+            <button class="btn primary" type="submit">Find the star</button>
+            <p class="form-error" id="formError" role="alert"></p>
+          </form>
+
+          <section id="result" class="result" hidden aria-live="polite"></section>
+
+          <section class="block" id="momentsBlock" aria-labelledby="momentsTitle">
+            <h2 class="section-title" id="momentsTitle">Your moments</h2>
+            <ol class="moments" id="momentList"></ol>
+            <p class="empty" id="momentsEmpty">
+              Saved moments appear here. Each gets a star of its own; together they form a constellation drawn in the sky.
+            </p>
+            <div class="row-actions">
+              <button type="button" class="btn quiet small" id="exportBtn">Export</button>
+              <label class="btn quiet small" for="importFile" tabindex="0" id="importLabel">Import</label>
+              <input type="file" id="importFile" accept="application/json,.json" class="visually-hidden" />
+            </div>
+          </section>
+
+          </div>
+
+          <section class="block science" aria-labelledby="sciTitle">
+            <h2 class="section-title" id="sciTitle">The science</h2>
+            <details>
+              <summary>What a light-year is</summary>
+              <p>
+                It is a distance, not a time: how far light travels in one year, about 9.5 trillion km. If a star is 25
+                light-years away, its light needs 25 years to get here, so you see the star as it was 25 years ago. The trip
+                takes just as long the other way.
+              </p>
+            </details>
+            <details>
+              <summary>How we know how far a star is</summary>
+              <svg viewBox="0 0 320 132" role="img" aria-label="Diagram: from opposite sides of Earth’s orbit, a near star appears to shift against the far stars.">
+                <g class="far"><circle cx="304" cy="20" r="1.4" /><circle cx="308" cy="46" r="1.1" /><circle cx="301" cy="66" r="1.5" /><circle cx="309" cy="90" r="1.2" /><circle cx="303" cy="114" r="1.4" /></g>
+                <ellipse class="orbit" cx="44" cy="66" rx="13" ry="40" />
+                <circle class="sun" cx="44" cy="66" r="4" />
+                <path class="sight" d="M44 26 L300 94.3 M44 106 L300 37.7" />
+                <circle class="earth" cx="44" cy="26" r="3" /><circle class="earth" cx="44" cy="106" r="3" />
+                <circle class="sun" cx="194" cy="66" r="3" />
+                <text x="56" y="20">January</text><text x="56" y="122">July</text><text x="176" y="50">near star</text>
+              </svg>
+              <p>
+                Hold up a thumb and blink one eye, then the other. Your thumb jumps; the wall behind doesn’t. Earth’s orbit does
+                the same for stars: a near star shifts slightly over six months against the far ones. That shift is called
+                parallax, and the smaller it is, the farther the star. Even for the nearest stars it is under an
+                arcsecond, the width of a small coin a few kilometres away.
+              </p>
+            </details>
+            <details>
+              <summary>Why a date has a margin</summary>
+              <p>
+                No parallax is measured perfectly. An error of a tenth of a light-year in the distance is an error of five
+                weeks in the date. Stars measured well get a day or a week here. Stars measured poorly get a span of years.
+              </p>
+            </details>
+            <details>
+              <summary>What “right now” means</summary>
+              <p>
+                We mean now by a calendar that Earth and the star would share if they sat still relative to each other, which
+                they very nearly do. It is the everyday sense of the word. But nobody can check it: any news from the star
+                about today is still years away.
+              </p>
+            </details>
+            <details>
+              <summary>Could anyone there really see or hear us?</summary>
+              <p>
+                The light does arrive, but very little of it. Earth shines about ten billion times more faintly than the Sun
+                beside it, and no telescope we have built could pick out a planet like ours at these distances. Old radio
+                broadcasts are weaker still by the time they reach even the nearest stars.
+              </p>
+            </details>
+          </section>
+
+          <section class="block" aria-labelledby="skyTitle">
+            <h2 class="section-title" id="skyTitle">Sky</h2>
+            <div class="seg" role="radiogroup" aria-label="Light pollution" id="skySeg"></div>
+            <p class="sky-note" id="skyNote"></p>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" id="tLines" /> <span>Constellation lines</span></label>
+              <label class="toggle"><input type="checkbox" id="tLabels" /> <span>Star names</span></label>
+              <label class="toggle"><input type="checkbox" id="tRed" /> <span>Red night mode</span></label>
+            </div>
+            <button type="button" class="btn quiet" id="pointBtn" hidden>Point your phone at the sky</button>
+          </section>
+
+          <section class="block" aria-labelledby="locTitle" id="locBlock">
+            <h2 class="section-title" id="locTitle">Location</h2>
+            <p class="loc-now" id="locNow"></p>
+            <div class="combo">
+              <input
+                id="citySearch"
+                type="search"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="cityList"
+                aria-autocomplete="list"
+                placeholder="Search a city"
+                autocomplete="off"
+                aria-label="Search a city"
+              />
+              <ul id="cityList" role="listbox" hidden></ul>
+            </div>
+            <button type="button" class="btn quiet" id="geoBtn">Use my location</button>
+            <p class="fine" id="geoMsg" role="status"></p>
+          </section>
+
+          <footer class="credits">
+            <p>
+              Star data: <a href="https://github.com/astronexus/HYG-Database">HYG Database v4.1</a> (CC BY-SA 4.0), with
+              parallaxes from ESA <a href="https://www.cosmos.esa.int/gaia">Gaia DR3</a> (ESA/Gaia/DPAC, CC BY-SA 3.0 IGO)
+              and the Hipparcos new reduction (van Leeuwen 2007). α Centauri distance: Akeson et al. 2021.
+            </p>
+            <p>
+              Constellation lines: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> by Olaf Frohn (BSD-3).
+              Milky Way: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a> (CC BY 4.0), retouched to
+              remove point stars. Positions: <a href="https://github.com/cosinekitty/astronomy">astronomy-engine</a> (MIT).
+            </p>
+            <p>
+              The sky from other stars is worked out from the same catalogue. Events are our own short list, with dates checked
+              against Wikipedia.
+            </p>
+            <p>Your moments stay on this device. No accounts, no tracking.</p>
+          </footer>
+        </div>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "light-echo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Link the meaningful dates in a life to real stars whose light left them then.",
+  "scripts": {
+    "build:data": "node scripts/build-stars.mjs && node scripts/build-lines.mjs",
+    "demo:match": "tsx scripts/demo-match.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build && node scripts/gen-sw.mjs",
+    "preview": "vite preview",
+    "check:events": "node scripts/check-events.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "astronomy-engine": "^2.1.19"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}
