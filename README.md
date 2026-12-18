@@ -1,6 +1,6 @@
-# Light Echo
+# The Old Light
 
-Light from a star 25 light-years away left it 25 years ago. Light Echo takes a date that matters, such as a birth, a wedding or a move, and finds the real star whose light set out around then and is arriving tonight. It also shows where to look for it from where you are standing.
+Light from a star 25 light-years away left it 25 years ago. The Old Light takes a date that matters, such as a birth, a wedding or a move, and finds the real star whose light set out around then and is arriving tonight. It also shows where to look for it from where you are standing.
 
 It works the other way too. **Earth's echo** takes any star and shows which moment of Earth's history is arriving there now, what the sky looks like from that star, and how far our light has spread.
 

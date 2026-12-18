@@ -20,6 +20,7 @@ export interface Settings {
   red: boolean;
 }
 
+// The keys keep the app’s first name, Light Echo, so saved moments survive the rename.
 const KEY_MOMENTS = "light-echo:moments:v1";
 const KEY_SETTINGS = "light-echo:settings:v1";
 
@@ -74,7 +75,7 @@ export function exportMoments(moments: Moment[]) {
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "light-echo-moments.json";
+  a.download = "the-old-light-moments.json";
   document.body.append(a);
   a.click();
   a.remove();

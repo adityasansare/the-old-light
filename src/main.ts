@@ -422,7 +422,7 @@ async function shareCurrent() {
   try {
     const when = sel.plan?.window?.best ?? currentTime();
     const blob = await makeCard({ candidate: sel.cand, label: sel.label, date: sel.date, when, place, stars, lines: sky.figures, milkyWay });
-    download(blob, `light-echo-${sel.cand.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+    download(blob, `the-old-light-${sel.cand.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
     note.textContent = "Card downloaded.";
   } catch {
     note.textContent = "Couldn’t draw the card in this browser.";
@@ -481,7 +481,7 @@ $<HTMLInputElement>("importFile").addEventListener("change", async (e) => {
     $("momentsEmpty").textContent = "";
     alertQuiet(`Imported ${fresh.length} moment${fresh.length === 1 ? "" : "s"}${incoming.length > fresh.length ? ` (${incoming.length - fresh.length} skipped as duplicates)` : ""}.`);
   } catch {
-    alertQuiet("That file isn’t a Light Echo export.");
+    alertQuiet("That file isn’t an export from The Old Light.");
   }
 });
 function alertQuiet(msg: string) {

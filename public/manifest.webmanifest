@@ -1,6 +1,6 @@
 {
-  "name": "Light Echo",
-  "short_name": "Light Echo",
+  "name": "The Old Light",
+  "short_name": "Old Light",
   "description": "Find the star whose light set out on a date that matters to you.",
   "start_url": "./",
   "scope": "./",
